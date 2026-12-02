@@ -17,11 +17,11 @@
   ],
   "origin": "https://cpwei.qzz.io",
   "routes": [
-    { "match": "/", "loc": "/", "lastmod": "2026-09-09" },
+    { "match": "/", "loc": "/", "lastmod": "2026-12-02" },
     { "match": "/index.html", "sitemap": false },
-    { "match": "/projects*", "loc": "/projects", "lastmod": "2026-09-09" },
+    { "match": "/projects*", "loc": "/projects", "lastmod": "2026-12-02" },
     { "match": "/fun*", "loc": "/fun", "lastmod": "2026-08-02" },
-    { "match": "/resume*", "loc": "/resume", "lastmod": "2026-09-09" },
+    { "match": "/resume*", "loc": "/resume", "lastmod": "2026-12-02" },
     { "match": "/three-body", "loc": "/three-body", "lastmod": "2026-08-02" },
     {
       "_why": [
