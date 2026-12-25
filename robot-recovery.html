@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Robot Recovery Explorer | Chupeng Wei</title>
+<meta name="description" content="Make a control decision, then replay four measured LIBERO-90 simulation branches side by side.">
+<link rel="canonical" href="https://cpwei.qzz.io/robot-recovery">
+<link rel="stylesheet" href="/assets/recovery/explorer.css">
+<script defer src="/assets/recovery/index.js"></script>
+<script defer src="/assets/recovery/scene.js"></script>
+<script defer src="/assets/recovery/app.js"></script>
+</head>
+<body>
+<header><a href="/">Chupeng Wei</a><span>/</span><a href="/projects">Projects</a><a href="#study">Study notes ↓</a></header>
+<main>
+<div class="headline"><div><div class="tag">LIBERO-90 &nbsp; / &nbsp; v58 &nbsp; / &nbsp; Simulation</div>
+<h1>Robot Recovery Explorer</h1></div><p>One starting state, four possible moves. Choose what the robot should do after its third command, then compare the recorded outcomes.</p></div>
+<nav aria-label="Trial selection">
+<label>Browse<select id="filter"><option value="all">All 276 trials</option><option value="split">Mixed outcomes</option><option value="save">Recoverable failures</option><option value="lost">No successful action</option><option value="win">All actions succeed</option></select></label>
+<label>Trial<select id="trial"></select></label>
+<div class="arrows"><button id="prev" aria-label="Previous trial">←</button><button id="next" aria-label="Next trial">→</button></div>
+<button id="shuffle">Random trial</button>
+</nav>
+<p id="status" role="status">Loading recorded trajectories…</p>
+<section id="stage" hidden>
+<div id="ask">
+<div class="preview">
+<div class="meta"><b id="target"></b><span id="model"></span></div>
+<canvas id="single" aria-label="Recorded gripper pose and target at the decision point"></canvas>
+<div class="meta"><span id="touch"></span><span>Step 03 · 150 ms</span></div>
+</div>
+<div class="choices"><div class="tag">Decision point</div><h2>What should the robot do?</h2>
+<div id="options"></div><button class="skip" id="skip">Compare without choosing →</button></div>
+</div>
+<div id="results" hidden>
+<div class="summary"><strong id="verdict" role="status"></strong><button id="reset">Choose again</button></div>
+<p class="hint">Each panel shows the final outcome, tool displacement from step 3 in mm, and the step when the next plan is ready.</p>
+<div id="panels"></div>
+<div class="transport"><button id="play">Play</button><button id="back" aria-label="Previous step">−1</button><button id="forward" aria-label="Next step">+1</button>
+<input id="time" type="range" min="0" max="25" value="3" aria-label="Shared simulation step">
+<output id="clock" for="time"></output>
+<select id="speed" aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option></select>
+<button id="range">First 25 steps</button></div>
+</div>
+<div class="legend"><span><i></i>Tool path</span><span><i></i>Target origin</span><span><i></i>Contact</span><span>Drag to rotate · Schematic replay</span><button id="rotate" aria-label="Rotate view by 45 degrees">Rotate 45°</button><button id="home">Reset view</button></div>
+</section>
+<noscript>Enable JavaScript for interactive replays. The study summary follows.</noscript>
+<section id="study">
+<div class="tag">What changed in the confirmation run?</div>
+<h2>Maintaining contact rescued four trials and lost three.</h2>
+<div class="findings"><div><strong>198 → 199</strong>Successes out of 276 when switching from continuing the plan to maintaining contact.</div>
+<div><strong>7 of 78</strong>Failures under continued execution that any tested alternative could recover at this decision point.</div>
+<div><strong>3,120</strong>Branches checked by physics replay across the wider study, covering 475,860 control steps.</div></div>
+<details><summary>Read the protocol and limitations</summary>
+<p>At 20 Hz, a π0.5 policy reached contact or lift in 138 of 210 scheduled starts. Each eligible start was paired with two receiving policies, SmolVLA and π0.5, across 10 tasks. The 276 confirmation trials therefore share starting states. Trial IDs give the LIBERO task, starting state and receiver.</p>
+<p>The controller receives ten commands and branches after three. Continue, pause and maintain request a new plan at step 10. Replan requests one at step 3. The robot waits during inference. Ready marks when a new plan becomes available. The study also used a fifth, delayed-release diagnostic, excluded from the four choices.</p>
+<p>The viewer starts with an illustrative mixed-outcome trial. The timeline shows measured tool and target positions, gripper orientation and sampled contact. The gripper shape is schematic. The diamond marks the target body origin, which can be far from the contact surface. Dragging changes the viewpoint only. Each finished branch holds its last pose. Success refers to the final simulated task outcome, even in the 25-step detail view.</p>
+<p>Continuing and pausing each succeeded 198 times, maintaining contact 199 times and early replanning 197 times. These are paired simulation results under measured inference delays. They do not establish a reliable advantage or hardware performance.</p>
+</details>
+</section>
+<footer>Chupeng Wei · Robot Recovery Audit <a href="/projects">More projects →</a></footer>
+</main></body></html>
