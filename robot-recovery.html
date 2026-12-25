@@ -6,36 +6,57 @@
 <title>Robot Recovery Explorer | Chupeng Wei</title>
 <meta name="description" content="Make a control decision, then replay four measured LIBERO-90 simulation branches side by side.">
 <link rel="canonical" href="https://cpwei.qzz.io/robot-recovery">
-<link rel="stylesheet" href="/assets/recovery/explorer.css">
+<link rel="preload" as="image" href="/assets/recovery/stills/46_36_M.webp">
+<meta property="og:title" content="Robot Recovery Explorer · Chupeng Wei">
+<meta property="og:image" content="https://cpwei.qzz.io/assets/recovery/stills/46_36_M.webp">
+<link rel="stylesheet" href="/assets/recovery/explorer.css?v=2">
 <script defer src="/assets/recovery/index.js"></script>
 <script defer src="/assets/recovery/scene.js"></script>
-<script defer src="/assets/recovery/app.js"></script>
+<script defer src="/assets/recovery/movie.js?v=2"></script>
+<script defer src="/assets/recovery/app.js?v=2"></script>
 </head>
 <body>
-<header><a href="/">Chupeng Wei</a><span>/</span><a href="/projects">Projects</a><a href="#study">Study notes ↓</a></header>
+<header>
+<a class="brand" href="/robot-recovery" aria-label="Robot Recovery Explorer">
+<svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true">
+<path d="M4 31H19M10 30V21L22 9L30 17" fill="none" stroke="#151515" stroke-width="5" stroke-linejoin="round"/>
+<circle cx="10" cy="21" r="5" fill="#fb642c"/><circle cx="22" cy="9" r="5" fill="#4156df"/>
+<path d="m30 16 3 6-4 4m1-10-7 3-1 5" fill="none" stroke="#151515" stroke-width="2.4"/>
+</svg>Robot Recovery</a>
+<a href="/" class="byline">Chupeng Wei</a><a href="/projects">Projects</a><a href="#study">Study notes</a>
+<button id="watch" disabled><span aria-hidden="true">▶</span> Watch replay</button>
+</header>
 <main>
-<div class="headline"><div><div class="tag">LIBERO-90 &nbsp; / &nbsp; v58 &nbsp; / &nbsp; Simulation</div>
-<h1>Robot Recovery Explorer</h1></div><p>One starting state, four possible moves. Choose what the robot should do after its third command, then compare the recorded outcomes.</p></div>
+<div class="modes">
+<div role="group" aria-label="Replay style"><button id="film" aria-pressed="true">MuJoCo scene</button><button id="trace" aria-pressed="false">3D trajectory</button></div>
+<span class="source">LIBERO-90 <span> / v58</span></span>
+<button id="expand" aria-label="Full screen" title="Full screen">⛶</button>
+</div>
+<div class="headline"><h1>Can the robot recover? <span>Pick its next move.</span></h1></div>
+<div class="trialbar">
+<strong id="task">Loading trial…</strong>
 <nav aria-label="Trial selection">
 <label>Browse<select id="filter"><option value="all">All 276 trials</option><option value="split">Mixed outcomes</option><option value="save">Recoverable failures</option><option value="lost">No successful action</option><option value="win">All actions succeed</option></select></label>
 <label>Trial<select id="trial"></select></label>
 <div class="arrows"><button id="prev" aria-label="Previous trial">←</button><button id="next" aria-label="Next trial">→</button></div>
-<button id="shuffle">Random trial</button>
+<button id="shuffle" aria-label="Random trial" title="Random trial">Shuffle</button>
 </nav>
+</div>
 <p id="status" role="status">Loading recorded trajectories…</p>
 <section id="stage" hidden>
+<div id="notice" role="status" hidden></div>
 <div id="ask">
 <div class="preview">
 <div class="meta"><b id="target"></b><span id="model"></span></div>
 <canvas id="single" aria-label="Recorded gripper pose and target at the decision point"></canvas>
+<img id="still" alt="" width="1024" height="640" hidden>
 <div class="meta"><span id="touch"></span><span>Step 03 · 150 ms</span></div>
 </div>
-<div class="choices"><div class="tag">Decision point</div><h2>What should the robot do?</h2>
-<div id="options"></div><button class="skip" id="skip">Compare without choosing →</button></div>
+<div class="choices"><div class="tag">Step 03 / 10</div><h2>Four ways forward</h2>
+<div id="options"></div><button class="skip" id="skip">Compare all four outcomes <span>↗</span></button></div>
 </div>
 <div id="results" hidden>
 <div class="summary"><strong id="verdict" role="status"></strong><button id="reset">Choose again</button></div>
-<p class="hint">Each panel shows the final outcome, tool displacement from step 3 in mm, and the step when the next plan is ready.</p>
 <div id="panels"></div>
 <div class="transport"><button id="play">Play</button><button id="back" aria-label="Previous step">−1</button><button id="forward" aria-label="Next step">+1</button>
 <input id="time" type="range" min="0" max="25" value="3" aria-label="Shared simulation step">
@@ -43,9 +64,19 @@
 <select id="speed" aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option></select>
 <button id="range">First 25 steps</button></div>
 </div>
-<div class="legend"><span><i></i>Tool path</span><span><i></i>Target origin</span><span><i></i>Contact</span><span>Drag to rotate · Schematic replay</span><button id="rotate" aria-label="Rotate view by 45 degrees">Rotate 45°</button><button id="home">Reset view</button></div>
+<div id="filmInfo" class="legend"></div>
+<div class="legend" id="traceInfo"><span><i></i>Tool path</span><span><i></i>Target origin</span><span><i></i>Contact</span><span>Drag to rotate · Schematic replay</span><button id="rotate" aria-label="Rotate view by 45 degrees">Rotate 45°</button><button id="home">Reset view</button></div>
+<p class="hint">The badges show final outcomes. Distances measure tool displacement from step 3. “Next plan” marks the step when the next commands become available.</p>
 </section>
 <noscript>Enable JavaScript for interactive replays. The study summary follows.</noscript>
+<section class="gallery">
+<h2>Try another scene</h2>
+<div class="examples">
+<button data-trial="19_45_M"><img loading="lazy" src="/assets/recovery/stills/19_45_M.webp" alt=""><b>Move the moka pot ↗</b><span>Kitchen · SmolVLA</span></button>
+<button data-trial="33_38_P"><img loading="lazy" src="/assets/recovery/stills/33_38_P.webp" alt=""><b>Close the microwave ↗</b><span>Kitchen · π0.5</span></button>
+<button data-trial="55_38_M"><img loading="lazy" src="/assets/recovery/stills/55_38_M.webp" alt=""><b>Place the soup can ↗</b><span>Living room · SmolVLA</span></button>
+</div>
+</section>
 <section id="study">
 <div class="tag">What changed in the confirmation run?</div>
 <h2>Maintaining contact rescued four trials and lost three.</h2>
@@ -53,6 +84,8 @@
 <div><strong>7 of 78</strong>Failures under continued execution that any tested alternative could recover at this decision point.</div>
 <div><strong>3,120</strong>Branches checked by physics replay across the wider study, covering 475,860 control steps.</div></div>
 <details><summary>Read the protocol and limitations</summary>
+<p>MuJoCo scenes replay saved robot and object joint positions in the matching LIBERO environments from a new external camera. For fixed targets, the initial recorded position anchors the fixture. Background props can vary with the environment reset. These are offline reconstructions. Outcomes and contact indicators come from the original runs.</p>
+<p>Trials with differing outcomes show every 20 Hz step. Other trials show every step through step 12, then sample at 5 Hz and include each final pose. Between samples the picture holds while the telemetry advances. Switch to 3D trajectory for the measured path at 20 Hz throughout.</p>
 <p>At 20 Hz, a π0.5 policy reached contact or lift in 138 of 210 scheduled starts. Each eligible start was paired with two receiving policies, SmolVLA and π0.5, across 10 tasks. The 276 confirmation trials therefore share starting states. Trial IDs give the LIBERO task, starting state and receiver.</p>
 <p>The controller receives ten commands and branches after three. Continue, pause and maintain request a new plan at step 10. Replan requests one at step 3. The robot waits during inference. Ready marks when a new plan becomes available. The study also used a fifth, delayed-release diagnostic, excluded from the four choices.</p>
 <p>The viewer starts with an illustrative mixed-outcome trial. The timeline shows measured tool and target positions, gripper orientation and sampled contact. The gripper shape is schematic. The diamond marks the target body origin, which can be far from the contact surface. Dragging changes the viewpoint only. Each finished branch holds its last pose. Success refers to the final simulated task outcome, even in the 25-step detail view.</p>

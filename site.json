@@ -62,7 +62,28 @@
       "lastmod": "2026-08-02",
       "scripts": true
     },
-    { "match": "/robot-recovery*", "loc": "/robot-recovery", "lastmod": "2026-12-25", "scripts": true },
+    {
+      "match": "/robot-recovery*",
+      "loc": "/robot-recovery",
+      "lastmod": "2026-12-25",
+      "csp": [
+        "default-src 'none'",
+        "base-uri 'none'",
+        "connect-src 'none'",
+        "font-src 'self'",
+        "form-action 'none'",
+        "frame-ancestors 'none'",
+        "frame-src 'none'",
+        "img-src 'self'",
+        "manifest-src 'self'",
+        "media-src 'self'",
+        "object-src 'none'",
+        "script-src 'self'",
+        "style-src 'self'",
+        "worker-src 'none'",
+        "upgrade-insecure-requests"
+      ]
+    },
     { "match": "/heist*", "loc": "/heist", "lastmod": "2026-08-07", "scripts": true },
     {
       "match": "/clinical-agent*",
